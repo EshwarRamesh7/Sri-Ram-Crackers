@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sri Ram Crackers</title>
+  <style>
+    :root {
+      --diwali-gold: #FFD580; --diwali-orange: #FF922B; --card-bg: #fff7ee; --muted: #927656; --ink: #381c00;
+      --border: #ffe2b0; --fade: #fff4dc; --highlight: var(--diwali-orange);
+    }
+    body {margin:0;background:var(--fade);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--ink);min-height:100vh;padding-top:80px;}
+    header {
+      background:linear-gradient(90deg, var(--diwali-gold) 0, var(--diwali-orange) 100%);
+      border-bottom:2px solid var(--highlight);
+      position:fixed;top:0;left:0;right:0;z-index:25;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    }
+    .wrap {max-width:960px;margin:auto;padding:12px;}
+    .bar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    h1 {font-size:2rem;margin:0;color:var(--ink);font-weight:bold;}
+    .search input {width:165px;padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;background:#fffbe9;color:var(--ink);font-size:1rem;}
+    .tools {display:flex;gap:7px;align-items:center;}
+    .cart-container {display:flex;align-items:center;gap:8px;}
+    .cart-text {font-weight:600;color:var(--ink);font-size:1rem;}
+    button, .cart-btn {border:1.5px solid var(--highlight);background:var(--diwali-gold);color:var(--ink);padding:7px 15px;border-radius:8px;font-size:1rem;cursor:pointer;}
+    button:active, .cart-btn:active {background:var(--highlight);}
+    .customer-form {background:#fffbe2;border:1px solid #ffe5a4;border-radius:10px;padding:14px 14px 4px 14px;max-width:530px;margin:14px auto 8px auto;}
+    .customer-form label {display:block;margin-top:8px;font-weight:500;color:#bb6500;}
+    .customer-form input, .customer-form textarea {width:98%;margin-top:4px;margin-bottom:1px;font-size:1rem;padding:7px 8px;border-radius:6px;border:1px solid #fdc061;}
+    .customer-form input {height:32px;}
+    .customer-form .row {display:flex;gap:10px;}
+    @media (max-width:560px) {.wrap{padding:3px;} .customer-form .row {display:block;}}
+    .note-top {
+      margin:5px auto 10px auto; max-width:900px; font-size:1.08em; font-weight:600; color:#b24a00; background:#ffe9cd;
+      border-radius:8px; border:1.5px solid var(--diwali-gold);
+      padding:10px 14px; text-align:center;
+    }
+    .offer-banner {text-align:center; margin:8px auto 14px auto; font-size:1.16em; background: #ffe7af; border-radius:11px;
+      border:2px solid #ffad00; box-shadow:0 1.5px 10px #d38a0015; font-weight:700; padding:13px 10px 8px 10px;}
+    .blink-offer {color:#fff; background:#f94304; padding:7px 18px; border-radius:9px; margin-right:16px;
+      font-size:1.09em; animation: blinkme 1s steps(1) infinite alternate; font-weight:900; text-shadow:0 0 7px #d92,0 0 17px #a00;
+      letter-spacing:2px; vertical-align:middle; display:inline-block;}
+    @keyframes blinkme {0%{opacity:1;} 60%{opacity:1;} 100%{opacity:0.37;}}
+    .card {background:var(--card-bg);border:1.5px solid var(--border);border-radius:14px;padding:11px 4px 6px 4px;overflow-x:auto;margin:0px 0 13px 0;}
+    table {width:100%;border-collapse:separate;border-spacing:0 6px;min-width:650px;font-size:1rem;}
+    thead th {font-size:1.02em;font-weight:600;color:var(--muted);background:var(--diwali-gold);padding:7px 3px;border-radius:7px 7px 0 0;}
+    tbody tr {background:#fff7ee;border:1px solid var(--border);}
+    tbody td {padding:7px 4px;}
+    .category-row {background:#ffe8b3;font-weight:bold;color:#b06f10;}
+    .au,.rate,.qtyreq,.amt {text-align:right;}
+    .qty-arrows {display:inline-flex;flex-direction:row;vertical-align:middle;gap:1px;}
+    .qty-btn {background:#eee5c2;color:#a84019;font-weight:700;border:1px solid #e8ccc0;border-radius:6px;font-size:1.15em;width:30px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    .qty-btn:active {background:#faf2dc;}
+    .qty-value {
+      display:inline-block; width:48px; text-align:center; font-size:1.1em; font-weight:600; margin:0 2px;
+      background:#fffbea; border:1px solid #e1c78c; border-radius: 6px; height:32px; line-height:32px;
+      pointer-events:none; user-select:none;
+    }
+    tfoot td {color:var(--ink);font-weight:bold;font-size:1.03em;background:var(--diwali-gold);border-radius:0 0 8px 8px;}
+    tfoot td:first-child {text-align:left;padding-left:12px;width:120px;}
+    tfoot td#grandTotal {white-space:nowrap;}
+    .orderpanel {display:flex;gap:12px;justify-content:center;margin:19px auto 10px auto;flex-wrap:wrap;}
+    .orderpanel button {min-width:120px;padding:12px 20px;font-size:1.05em;font-weight:600;}
+    #showOrderSummary {background:#f39c12;color:#fff;border:1.5px solid #e67e22;}
+    #showOrderSummary:active {background:#e67e22;}
+    #gpayline {margin:0 0 4px 0;font-size:1.07em;font-weight:500;color:#2665ab;}
+    .cart-btn {
+      border:none; background: linear-gradient(90deg, #FFD580 0%, #FF922B 100%);
+      border-radius: 50%; box-shadow: 0 2px 12px #b88e30ba; padding: 7px 8px 7px 9px;
+      position:relative; transition:box-shadow 0.2s, background 0.2s; outline:2.5px solid #ffe45c; display:inline-block;
+    }
+    .cart-btn:hover, .cart-btn:active {background: linear-gradient(90deg, #FF922B 5%, #FFD580 95%);box-shadow:0 0 18px #e6880066;outline-color: #fd6537;}
+    .cart-btn svg {width: 40px; height: 40px; stroke: #d63900; stroke-width:2.9; fill: none; display: block; filter: drop-shadow(0 1px 3px #ffc51977);background: none;}
+    .cart-badge {position: absolute;top: 4px;right: 1px; background: #e01b24; color: #fff; font-size: 1.11em; font-weight: 700; padding: 2px 11px 1px 11px; border-radius: 99px; box-shadow:0 2px 7px #66000023; border:2.5px solid #fff7d7; letter-spacing:1.2px;}
+    #slideCart {position:fixed;z-index:30;right:-410px;top:0;height:100vh;width:100vw;max-width:375px;background:#fffbe6;box-shadow:-2px 0 21px #98400233;padding:16px 3px 4px 3px;transition:right .3s;overflow-y:auto;}
+    #slideCart.show {right:0;}
+    #slideCart .cart-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    .cart-header-left {display:flex;align-items:center;gap:10px;}
+    .cart-header-right {display:flex;align-items:center;font-weight:bold;color:#2c5a2f;font-size:1.1em;}
+    #slideCart .cart-header h2 {font-size:1.11em;margin:0;}
+    #closeCart {background:#ffe3c2;color:#c02d12;font-size:1.2em;border:none;border-radius:6px;padding:4px 12px;cursor:pointer;}
+    .cart-summary-box {background:#fffbd6;border:1.7px solid #ffd97a;border-radius:8px;margin-bottom:15px;padding:7px 13px 8px 11px;color:#833900;font-size:1em;}
+    #slideCart .slide-inner {max-width: 365px; padding-bottom: 5px;}
+    .cart-scroll-x {overflow-x: auto; white-space: nowrap; padding-bottom: 7px; margin-bottom: 10px; width: 100%;}
+    .cart-row-inline {
+      display: inline-block; vertical-align: top; background: #fff7ee;
+      border: 1px solid #ffe2b0; border-radius: 9px; margin-right: 7px;
+      padding: 10px 10px 8px 10px; min-width: 335px; max-width: 800px;
+      box-sizing: border-box; white-space: normal;
+    }
+    .cart-row-header {display: flex; align-items: center; white-space: nowrap; overflow: hidden;}
+    .cart-row-title {
+      font-weight: bold; font-size: 1.02em; flex: 1 1 auto; text-align: left;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 7px;
+    }
+    .cart-row-close {
+      flex: 0 0 auto; margin-left: 0; font-size: 1.45em; line-height: 1.0;
+      background: none; border: none; color: #ad3814; cursor: pointer; padding: 0 7px 0 4px;
+    }
+    .cart-row-details {text-align: left; font-size: 0.96em; margin-top: 4px;}
+    .cart-form {margin-top:8px;}
+    @media (max-width: 400px){
+      .cart-row-inline { min-width:220px; }
+      #slideCart .slide-inner { max-width:96vw; }
+    }
+    @media (max-width:700px) {
+      header .wrap, .wrap {padding:6px 2px;}
+      table {min-width:400px;}
+      #slideCart {max-width:99vw;}
+      .customer-form {max-width:98vw;}
+      body {padding-top:70px;}
+      h1 {font-size:1.5rem;}
+    }
+    @media (max-width:490px) {
+      .search input {width:110px;}
+      h1 {font-size:1.2em;}
+      .bar {gap:3px;}
+      .tools button, .cart-btn {font-size:0.95em;}
+      body {padding-top:65px;}
+      .cart-text {font-size:0.9rem;}
+      table {min-width:450px;font-size:0.88rem;}
+      .qty-arrows {gap:1px;}
+      .qty-btn {width:22px;height:22px;font-size:0.9em;border-radius:3px;}
+      .qty-value {width:30px;height:22px;line-height:22px;font-size:0.9em;margin:0 1px;}
+      tbody td {padding:5px 2px;}
+      .rate {font-size:0.85em;}
+      .orderpanel {flex-direction:column;align-items:center;}
+      .orderpanel button {min-width:200px;}
+    }
+  </style>
+</head>
+<body>
+<div class="note-top">
+  <b>IMPORTANT:</b> Last date for order is <b>30th September</b>. For all states other than Tamil Nadu, the last date is <b>15th September</b>.
+</div>
+<header>
+  <div class="wrap bar">
+    <h1>Sri Ram Crackers</h1>
+    <div class="search">
+      <input id="searchInput" placeholder="Search crackers..." />
+    </div>
+    <div class="tools">
+      <button id="clearQty" type="button">Clear Quantities</button>
+      <span class="cart-container">
+        <button class="cart-btn" id="openCart" title="Show Cart" type="button">
+          <svg viewBox="0 0 48 48"><circle cx="22" cy="41" r="3"/><circle cx="39" cy="41" r="3"/><path d="M5 9h4l6 23.23a2 2 0 0 0 2 1.52h21.32a2 2 0 0 0 2-1.52l3.2-13.37A2 2 0 0 0 42.56 16H13.12"/></svg>
+          <span id="cartQtyBadge" class="cart-badge" style="display:none;">0</span>
+        </button>
+        <span class="cart-text">Cart</span>
+      </span>
+    </div>
+  </div>
+</header>
+<form id="customerForm" class="customer-form" autocomplete="on">
+  <div class="row">
+    <div style="width:60%">
+      <label for="custName">Customer Name *</label>
+      <input type="text" id="custName" required maxlength="90" autocomplete="name"/>
+    </div>
+    <div style="width:40%">
+      <label for="custPin">Pincode *</label>
+      <input type="text" id="custPin" required maxlength="10" pattern="\d{5,7}" autocomplete="postal-code"/>
+    </div>
+  </div>
+  <label for="custAddr">Address *</label>
+  <textarea id="custAddr" required maxlength="150" rows="2"></textarea>
+  <div class="row">
+    <div style="width:49%">
+      <label for="custPhone">Phone Number *</label>
+      <input type="tel" id="custPhone" required maxlength="15" pattern="\d{10,14}" autocomplete="tel"/>
+    </div>
+    <div style="width:49%">
+      <label for="custAlt">Alternate Number</label>
+      <input type="tel" id="custAlt" maxlength="15" pattern="\d{10,14}"/>
+    </div>
+  </div>
+  <label for="custParcel">Preferred Parcel Service/Destination</label>
+  <input type="text" id="custParcel" maxlength="90"/>
+  <label for="custRef">Referred By</label>
+  <input type="text" id="custRef" maxlength="90"/>
+  <div id="gpayline">GPay Number: <span id="gpaynumber">9876543210</span></div>
+</form>
+<main class="wrap">
+  <div class="offer-banner">
+    <span class="blink-offer">🔥 70% OFFER! 🔥</span>
+    <span style="font-size:1em;color:#222;">ALL PRICES BELOW INCLUDE THIS MEGA DISCOUNT</span>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Product Name</th>
+          <th class="au">A/U</th>
+          <th class="rate">Price / <span style="color:#229c32;font-weight:bold">70% Offer</span></th>
+          <th class="qtyreq">Qty Required</th>
+          <th class="amt">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody id="productBody"></tbody>
+      <tfoot>
+        <tr>
+          <td>Grand Total</td>
+          <td colspan="3"></td>
+          <td id="grandTotal">₹ 0.00</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</main>
+<div id="slideCart">
+  <div class="cart-header">
+    <div class="cart-header-left">
+      <button id="closeCart" type="button">&times; Close</button>
+      <h2>Your Shopping Cart</h2>
+    </div>
+    <div class="cart-header-right">
+      <span id="cartHeaderTotal">₹ 0.00</span>
+    </div>
+  </div>
+  <div class="slide-inner" style="max-width: 365px; padding-bottom: 5px; display: flex; flex-direction: column; height: 70vh;">
+    <div id="cartSummary"></div>
+    <!-- Start new scrollable area for cart items -->
+    <div id="cartItemsScroller" style="flex: 1 1 auto; overflow-y: auto; margin-bottom: 10px;">
+      <div class="cart-items-wrap" id="cartScrollWrap"></div>
+    </div>
+    <!-- End scrollable area -->
+  </div>
+  <div class="cart-form" id="cartOrderForm"></div>
+</div>
+<div class="orderpanel">
+  <button id="showOrderSummary" type="button">📋 Show Order Summary</button>
+  <button id="whatsappOrder" type="button" style="background:#25d366;color:#fff;">📱 Place Order via WhatsApp</button>
+</div>
+<script>
+// FULL SRI RAM CRACKERS PRODUCT LIST BELOW:
+const crackerCategories = [
+{title: 'ONE SOUND CRACKERS', items: [
+  {name: '4" Gold Lakshmi Delux (10 Ply)', au: '1 Pkt', price: 150, rate: 45},
+  {name: '5" King (20 Ply)', au: '1 Pkt', price: 275, rate: 82.5},
+  {name: '2¾" Kuruvi (4 Ply)', au: '1 Pkt', price: 40, rate: 12},
+  {name: '3½" Benten (6 Ply)', au: '1 Pkt', price: 100, rate: 30},
+  {name: '3½" Lakshmi/Jocker (6 Ply)', au: '1 Pkt', price: 125, rate: 37.5}
+]},
+{title: 'BOMB CRACKERS', items: [
+  {name: 'Bullet Bomb Delux (10 Pcs)', au: '1 Pkt', price: 225, rate: 67.5},
+  {name: '555 Bomb (5 Pcs)', au: '1 Pkt', price: 325, rate: 97.5},
+  {name: 'Hydro Bomb (10 Pcs)', au: '1 Pkt', price: 375, rate: 112.5},
+  {name: 'King of King (10 Pcs)', au: '1 Pkt', price: 475, rate: 142.5},
+  {name: 'Classic Bomb (10 Pcs)', au: '1 Pkt', price: 625, rate: 187.5},
+  {name: 'Dinosaur Dlx Bomb (10 Pcs)', au: '1 Pkt', price: 1125, rate: 337.5},
+  {name: 'Hacker Bomb Special (10 Pcs)', au: '1 Pkt', price: 2075, rate: 622.5}
+]},
+{title: 'PAPER BOMB', items: [
+  {name: '¼ Kg Paper Bomb', au: '1 Box', price: 275, rate: 82.5},
+  {name: '½ Kg Paper Bomb', au: '1 Box', price: 525, rate: 157.5},
+  {name: '1 Kg Paper Bomb', au: '1 Box', price: 1075, rate: 322.5}
+]},
+{title: 'GROUND CHAKKAR', items: [
+  {name: 'Ground Chakkar Big (10 Pcs)', au: '1 Box', price: 225, rate: 67.5},
+  {name: 'Ground Chakkar Big (25 Pcs)', au: '1 Box', price: 575, rate: 172.5},
+  {name: 'Ground Chakkar Ashoka (10 Pcs)', au: '1 Box', price: 325, rate: 97.5},
+  {name: 'Ground Chakkar Special (10 Pcs)', au: '1 Box', price: 475, rate: 142.5},
+  {name: 'Ground Chakkar Deluxe (10 Pcs)', au: '1 Box', price: 775, rate: 232.5},
+  {name: 'Orbit Spinner Chakkar (10 Pcs)', au: '1 Box', price: 900, rate: 270},
+  {name: 'Wire Chakkar (10 Pcs)', au: '1 Box', price: 975, rate: 292.5}
+]},
+{title: 'FLOWER POTS', items: [
+  {name: 'Flower Pots Big (10 Pcs)', au: '1 Box', price: 325, rate: 97.5},
+  {name: 'Flower Pots Special (10 Pcs)', au: '1 Box', price: 475, rate: 142.5},
+  {name: 'Flower Pots Ashoka (10 Pcs)', au: '1 Box', price: 675, rate: 202.5},
+  {name: 'Colour Kotti (10 Pcs)', au: '1 Box', price: 1075, rate: 322.5},
+  {name: 'Colour Kotti Delux (10 Pcs)', au: '1 Box', price: 1575, rate: 472.5},
+  {name: 'Flower Pots Mega Deluxe (10 Pcs)', au: '1 Box', price: 2075, rate: 622.5},
+  {name: 'Yoga Lucky Red & Green (5 Pcs)', au: '1 Box', price: 875, rate: 262.5},
+  {name: 'Super Deluxe (2 Pcs)', au: '1 Box', price: 675, rate: 202.5},
+  {name: 'Tri Colour (5 Pcs)', au: '1 Box', price: 1375, rate: 412.5}
+]},
+{title: 'BIJILI CRACKERS', items: [
+  {name: '28 Chorsa', au: '1 Pkt', price: 100, rate: 30},
+  {name: '56 Gaint', au: '1 Pkt', price: 375, rate: 112.5},
+  {name: '50 Deluxe', au: '1 Pkt', price: 500, rate: 150},
+  {name: 'Red Bijili (100 Pcs)', au: '1 Pkt', price: 150, rate: 45},
+  {name: 'Stripped Bijili (100 Pcs)', au: '1 Pkt', price: 175, rate: 52.5}
+]},
+{title: 'GARLAND WALA CRACKERS', items: [
+  {name: '90 Watts Digital', au: '1 Box', price: 900, rate: 270},
+  {name: '100 Wala', au: '1 Box', price: 225, rate: 67.5},
+  {name: '200 Wala', au: '1 Box', price: 375, rate: 112.5},
+  {name: '1000 Wala', au: '1 Box', price: 800, rate: 240},
+  {name: '2000 Wala', au: '1 Box', price: 1550, rate: 465},
+  {name: '5000 Wala', au: '1 Box', price: 4250, rate: 1275},
+  {name: '10000 Wala', au: '1 Box', price: 8500, rate: 2550}
+]},
+{title: 'TWINKLING STAR/PENCIL', items: [
+  {name: '1½" Twinkling Star', au: '1 Box', price: 175, rate: 52.5},
+  {name: '4" Twinkling Star Deluxe', au: '1 Box', price: 400, rate: 120},
+  {name: 'Nayagara Falls Handle', au: '1 Box', price: 750, rate: 225}
+]},
+{title: 'ROCKET', items: [
+  {name: 'Rocket Bomb', au: '1 Box', price: 425, rate: 85},
+  {name: 'Lunik Rocket', au: '1 Box', price: 775, rate: 85},
+  {name: 'Whisling Rocket', au: '1 Box', price: 875, rate: 85}
+]},
+{title: 'PEACOCK COLLECTIONS', items: [
+  {name: 'Megic Peacock 3 Way', au: '1 Box', price: 1000, rate: 300},
+  {name: 'Dancing Peacock 5 Way', au: '1 Box', price: 1950, rate: 585},
+  {name: 'Bada Peacock 5 Way', au: '1 Box', price: 2050, rate: 615},
+  {name: 'Peacock Feather (5 Pcs)', au: '1 Box', price: 600, rate: 180}
+]},
+{title: 'SHOWER ITEMS', items: [
+  {name: 'Golden Glob (5 Pcs)', au: '1 Box', price: 600, rate: 180},
+  {name: 'Power Pot (5 Pcs)', au: '1 Box', price: 1000, rate: 300},
+  {name: 'Tin Juice', au: '1 Pcs', price: 400, rate: 120},
+  {name: 'Water Queen', au: '1 Box', price: 1150, rate: 345},
+  {name: 'Star light (5 pcs)', au: '1 Box', price: 475, rate: 142.5},
+  {name: 'Sun light (5 pcs)', au: '1 Box', price: 475, rate: 142.5},
+  {name: 'Sun Feast (5 Pcs)', au: '1 Box', price: 925, rate: 277.5},
+  {name: 'Sky King Fountain (5 Pcs)', au: '1 Box', price: 1000, rate: 300},
+  {name: '20 x 20 Mumbai Beauty', au: '1 Box', price: 875, rate: 262.5}
+]},
+{title: 'SPECIAL FOUNTAINS', items: [
+  {name: 'Bad Boy Music (3 Pcs)', au: '1 Box', price: 900, rate: 270},
+  {name: 'Disco Wheel (5 Pcs)', au: '1 Box', price: 375, rate: 112.5},
+  {name: '4 x 4 Wheel (5 Pcs)', au: '1 Box', price: 975, rate: 292.5},
+  {name: 'Hot wheel (5pcs)', au: '1 Box', price: 1150, rate: 345},
+  {name: 'Boom wheel', au: '1 Box', price: 875, rate: 262.5},
+  {name: 'Old is Gold (25 pcs)', au: '1 Box', price: 1150, rate: 345},
+  {name: 'Laila majnu (5 pcs)', au: '1 Box', price: 525, rate: 157.5},
+  {name: 'Bambaram (5 Pcs)', au: '1 Box', price: 400, rate: 120},
+  {name: 'Butterfly (10 Pcs)', au: '1 Box', price: 500, rate: 150},
+  {name: 'Colour Smoke (3 Pcs)', au: '1 Box', price: 750, rate: 225},
+  {name: 'Dora Singers (5 Pcs)', au: '1 Box', price: 1050, rate: 315}
+]},
+{title: 'SHOT ITEMS', items: [
+  {name: 'Chotta Fancy (1 Pcs)', au: '1 Box', price: 200, rate: 60},
+  {name: 'Penta Shots (5 Pcs)', au: '1 Pkt', price: 800, rate: 240},
+  {name: 'Five Falls (5 Pcs)', au: '1 Box', price: 325, rate: 97.5},
+  {name: '7 Shot (5 Pcs)', au: '1 Box', price: 500, rate: 150},
+  {name: '2" Pipe (1 Pcs)', au: '1 Box', price: 475, rate: 142.5},
+  {name: '2" Pipe (3 Pcs)', au: '1 Box', price: 1150, rate: 345},
+  {name: '2" Fancy 3 Step', au: '1 Box', price: 1100, rate: 330},
+  {name: '2" Fancy Dancing Shooter', au: '1 Box', price: 1200, rate: 360},
+  {name: '3½" Pipe Fancy', au: '1 Box', price: 1300, rate: 390},
+  {name: '4" Nayagara Falls', au: '1 Box', price: 1700, rate: 510},
+  {name: '4" Double Ball', au: '1 Box', price: 2750, rate: 825},
+  {name: '4" Fancy 7 Step', au: '1 Box', price: 2900, rate: 870},
+  {name: '4" Fancy 12 Step', au: '1 Box', price: 3250, rate: 975},
+  {name: '4" Fancy (2 Pcs)', au: '1 Box', price: 4000, rate: 1200},
+  {name: '5" Fancy (2 Pcs)', au: '1 Box', price: 4500, rate: 1350}
+]},
+{title: 'REPEATED MULTI COLOUR SHOTS', items: [
+  {name: '12 Shot Rider Crackling', au: '1 Box', price: 600, rate: 180},
+  {name: '25 Shot Rider Crackling', au: '1 Box', price: 1300, rate: 390},
+  {name: '30 Shot Multi Colour', au: '1 Box', price: 1950, rate: 585},
+  {name: '60 Shot Multi Colour', au: '1 Box', price: 3950, rate: 1185},
+  {name: '120 Shot Multi Colour', au: '1 Box', price: 8000, rate: 2400},
+  {name: '240 Shot Multi Colour', au: '1 Box', price: 15500, rate: 4650}
+]},
+{title: 'KIDS SPECIAL', items: [
+  {name: 'Hanuman Gatha', au: '1 Pcs', price: 800, rate: 240},
+  {name: 'Money Bank (2 Pcs)', au: '1 Box', price: 1000, rate: 300},
+  {name: 'Block Money (5 Pcs)', au: '1 Box', price: 1300, rate: 390},
+  {name: 'Photo Flash (5 Pcs)', au: '1 Box', price: 400, rate: 120},
+  {name: 'Mercury Torch /Selfi Stick (3 Pcs)', au: '1 Box', price: 225, rate: 67.5},
+  {name: 'Helicopter (5 Pcs)', au: '1 Box', price: 500, rate: 150},
+  {name: 'Kit Kat (10 pcs)', au: '1 Box', price: 200, rate: 60},
+  {name: 'Jee Boo Pa', au: '1 Box', price: 75, rate: 22.5},
+  {name: 'Electric Stone', au: '1 Box', price: 75, rate: 22.5},
+  {name: 'Magic Pops', au: '1 Box', price: 75, rate: 22.5},
+  {name: 'Snake Tablete', au: '1 Box', price: 200, rate: 60},
+  {name: 'Snake Cartoon', au: '1 Box', price: 250, rate: 75},
+  {name: 'Asstro Cartoon', au: '1 Box', price: 225, rate: 67.5},
+  {name: 'Colour Matches 5 in 1', au: '1 Box', price: 625, rate: 187.5},
+  {name: 'Colour Matches Maga Dlx 10 in 1', au: '1 Box', price: 1125, rate: 337.5}
+]},
+{title: 'SPARKLERS', items: [
+  {name: '7cm Electric Sparklers', au: '1 Box', price: 50, rate: 15},
+  {name: '7cm Colour Sparklers', au: '1 Box', price: 60, rate: 18},
+  {name: '10cm Electric Sparklers', au: '1 Box', price: 90, rate: 27},
+  {name: '10cm Colour Sparklers', au: '1 Box', price: 100, rate: 30},
+  {name: '12cm Electric Sparklers', au: '1 Box', price: 150, rate: 45},
+  {name: '12cm Colour Sparklers', au: '1 Box', price: 160, rate: 48},
+  {name: '12cm Green Sparklers', au: '1 Box', price: 170, rate: 51},
+  {name: '12cm Red Sparklers', au: '1 Box', price: 180, rate: 54},
+  {name: '15cm Electric Sparklers', au: '1 Box', price: 225, rate: 67.5},
+  {name: '15cm Colour Sparklers', au: '1 Box', price: 250, rate: 75},
+  {name: '15cm Green Sparklers', au: '1 Box', price: 275, rate: 82.5},
+  {name: '15cm Red Sparklers', au: '1 Box', price: 300, rate: 90},
+  {name: '30cm Electric Sparklers', au: '1 Box', price: 225, rate: 67.5},
+  {name: '30cm Colour Sparklers', au: '1 Box', price: 250, rate: 75},
+  {name: '30cm Green Sparklers', au: '1 Box', price: 275, rate: 82.5},
+  {name: '30cm Red Sparklers', au: '1 Box', price: 300, rate: 90},
+  {name: '50cm Electric Sparklers', au: '1 Pipe', price: 900, rate: 270},
+  {name: '50cm Colour Sparklers', au: '1 Pipe', price: 950, rate: 285},
+  {name: 'Rotating Sparklers', au: '1 Pkt', price: 1100, rate: 330}
+]},
+{title: 'GIFT BOX', items: [
+  {name: '30 ITEM GIFT BOXES', au: '', price: 1000, rate: 1000},
+  {name: '40 ITEM GIFT BOXES', au: '', price: 1350, rate: 1350},
+  {name: '50 ITEM GIFT BOXES', au: '', price: 1550, rate: 1550}
+]}
+];
+const crackers = [].concat(...crackerCategories.map(cat => cat.items));
+let quantities = Array(crackers.length).fill(0);
+
+function formatPrice(num) { return '₹ ' + Number(num).toFixed(2);}
+function getQtySum() { return quantities.reduce((a,b)=>a+b,0); }
+const productBody = document.getElementById('productBody');
+const cartQtyBadge = document.getElementById('cartQtyBadge');
+const cartHeaderTotal = document.getElementById('cartHeaderTotal');
+const slideCart = document.getElementById('slideCart'),
+      openCartBtn = document.getElementById('openCart'),
+      closeCartBtn = document.getElementById('closeCart'),
+      cartFormDiv = document.getElementById('cartOrderForm'),
+      cartSummaryDiv = document.getElementById('cartSummary');
+function isGiftBox(item) { return item.name && (item.name.trim().toUpperCase().startsWith('30 ITEM GIFT BOX') || item.name.trim().toUpperCase().startsWith('40 ITEM GIFT BOX') || item.name.trim().toUpperCase().startsWith('50 ITEM GIFT BOX')); }
+
+function renderTable(filter='') {
+  productBody.innerHTML = '';
+  let idx = 0;
+  crackerCategories.forEach(cat => {
+    const filtered = filter ? cat.items.filter(item => item.name.toLowerCase().includes(filter)) : cat.items;
+    if(filtered.length === 0) return;
+    let trCat = document.createElement('tr');
+    trCat.className = 'category-row';
+    trCat.innerHTML = `<td colspan="5">${cat.title}</td>`;
+    productBody.appendChild(trCat);
+    filtered.forEach(item => {
+      let tr = document.createElement('tr');
+      let tdName = document.createElement('td'); tdName.textContent = item.name; tr.appendChild(tdName);
+      let tdAU = document.createElement('td'); tdAU.textContent = item.au || ''; tdAU.className = 'au'; tr.appendChild(tdAU);
+      let tdCombined = document.createElement('td'); tdCombined.className = 'rate';
+      if(isGiftBox(item)){
+        tdCombined.innerHTML = `<span style="font-size:1.11em;color:#179e18;font-weight:bold;">₹${item.rate}</span>`;
+      } else {
+        tdCombined.innerHTML = `<span style="font-size:0.96em;color:#c02d12;text-decoration:line-through;">₹${item.price}</span><br>
+           <span style="font-size:1.11em;color:#179e18;font-weight:bold;">₹${item.rate}</span>`;
+      }
+      tr.appendChild(tdCombined);
+      let tdQtyReq = document.createElement('td'); tdQtyReq.className = 'qtyreq';
+      let globalIdx = crackers.indexOf(item);
+      let qtyWrap = document.createElement('span');
+      qtyWrap.className = "qty-arrows";
+      let btnDec=document.createElement('button');btnDec.type="button";btnDec.className="qty-btn";btnDec.textContent="◀";
+      btnDec.onclick = () => { if(quantities[globalIdx]>0){quantities[globalIdx]--;updateAmounts();refreshCartPanel();}};
+      let valueSpan=document.createElement('span'); valueSpan.className="qty-value"; valueSpan.textContent=quantities[globalIdx];
+      let btnInc=document.createElement('button');btnInc.type="button";btnInc.className="qty-btn";btnInc.textContent="▶";
+      btnInc.onclick = () => {quantities[globalIdx]++;updateAmounts();refreshCartPanel();};
+      qtyWrap.appendChild(btnDec);qtyWrap.appendChild(valueSpan);qtyWrap.appendChild(btnInc);
+      tdQtyReq.appendChild(qtyWrap); tr.appendChild(tdQtyReq);
+      let tdAmount = document.createElement('td');
+      tdAmount.textContent = formatPrice(quantities[globalIdx] * item.rate); tdAmount.className = 'amt';
+      tr.appendChild(tdAmount);
+      productBody.appendChild(tr);
+      idx++;
+    });
+  });
+  updateAmounts();
+  refreshCartPanel();
+}
+
+function updateAmounts() {
+  let idx = 0, total = 0;
+  Array.from(productBody.children).forEach(tr => {
+    if (tr.className === 'category-row') return;
+    let qtyWrap = tr.querySelector('.qty-arrows');
+    if (!qtyWrap) return;
+    let globalIdx = idx++;
+    let val = quantities[globalIdx];
+    qtyWrap.querySelector('.qty-value').textContent = val;
+    let item = crackers[globalIdx];
+    let rate = Number(item.rate);
+    tr.querySelector('.amt').textContent = formatPrice(val * rate);
+    total += val * rate;
+  });
+  document.getElementById('grandTotal').textContent = formatPrice(total);
+  cartHeaderTotal.textContent = formatPrice(total);
+  updateCartBadge();
+}
+function updateCartBadge(){
+  let n = getQtySum();
+  cartQtyBadge.textContent = n;
+  cartQtyBadge.style.display = n ? '' : 'none';
+}
+
+// --- Modified Cart Side: Vertical Stack, Fixed Card Width ---
+function renderCartSide() {
+  const scrollWrap = document.getElementById('cartScrollWrap');
+  if (!scrollWrap) return;
+  scrollWrap.innerHTML = '';
+  crackers.forEach((item, i) => {
+    if (quantities[i] > 0) {
+      let div = document.createElement('div');
+      div.className = 'cart-row-inline';
+      // Changed here: force block display, fixed width
+      div.style.display = 'block';
+      div.style.width = '320px';
+      div.style.margin = '0 auto 12px auto';
+
+      // Name+Close in one line, nowrap
+      let header = document.createElement('div');
+      header.className = 'cart-row-header';
+
+      let nameSpan = document.createElement('span');
+      nameSpan.className = 'cart-row-title';
+      nameSpan.textContent = item.name;
+
+      let closeBtn = document.createElement('button');
+      closeBtn.type = "button";
+      closeBtn.className = 'cart-row-close';
+      closeBtn.textContent = "×";
+      closeBtn.onclick = () => { quantities[i] = 0; updateAmounts(); refreshCartPanel(); };
+
+      header.appendChild(nameSpan);
+      header.appendChild(closeBtn);
+      div.appendChild(header);
+
+      // AU/unit
+      let auDiv = document.createElement('div');
+      auDiv.textContent = item.au || '';
+      auDiv.style.color = "#666";
+      auDiv.style.fontSize = "0.98em";
+      div.appendChild(auDiv);
+
+      // Qty controls
+      let qtyDiv = document.createElement('div');
+      qtyDiv.className = "qty-arrows";
+      qtyDiv.style.margin = "8px 0 4px 0";
+      let btnDec = document.createElement('button');
+      btnDec.type = "button";
+      btnDec.className = "qty-btn";
+      btnDec.textContent = "◀";
+      btnDec.onclick = () => { if(quantities[i]>1){quantities[i]--;}else{quantities[i]=0;} updateAmounts(); refreshCartPanel();}
+      let valueSpan = document.createElement('span');
+      valueSpan.className = "qty-value";
+      valueSpan.textContent = quantities[i];
+      let btnInc = document.createElement('button');
+      btnInc.type = "button";
+      btnInc.className = "qty-btn";
+      btnInc.textContent = "▶";
+      btnInc.onclick = () => {quantities[i]++; updateAmounts(); refreshCartPanel();}
+      qtyDiv.appendChild(btnDec);
+      qtyDiv.appendChild(valueSpan);
+      qtyDiv.appendChild(btnInc);
+      div.appendChild(qtyDiv);
+
+      // Prices
+      let priceDiv = document.createElement('div');
+      priceDiv.className = "cart-row-details";
+      if(isGiftBox(item)){
+        priceDiv.innerHTML = `<span style="font-size:1.13em;color:#179e18;font-weight:bold;">₹${item.rate * quantities[i]}</span>`;
+      } else {
+        priceDiv.innerHTML = `<span style="font-size:1em;color:#ad3814;text-decoration:line-through;margin-right:11px;">₹${(item.price * quantities[i]).toFixed(2)}</span>
+          <span style="font-size:1.13em;color:#179e18;font-weight:bold;">₹${(item.rate * quantities[i]).toFixed(2)}</span>`;
+      }
+      div.appendChild(priceDiv);
+
+      scrollWrap.appendChild(div);
+    }
+  });
+}
+
+function renderCartActions() {
+  cartFormDiv.innerHTML = '';
+  if (getQtySum() > 0) {
+    let b = document.createElement('button');
+    b.textContent = "Place Order via WhatsApp";
+    b.style.cssText = "margin:12px 0 7px 0;background:#25d366;color:#fff;font-size:1.15em;display:block;border-radius:7px;padding:11px 7px 8px 7px;border:none;width:98%;";
+    b.onclick = placeOrderFromCart;
+    cartFormDiv.appendChild(b);
+    cartFormDiv.appendChild(document.createElement('br'));
+    let p = document.createElement('div');
+    p.style.fontSize="0.98em";p.style.margin="8px 0 0 0";
+    p.innerHTML = `For any issues or queries:
+      <br><b>WhatsApp/Call: <a href="tel:6383306194" style="color:#2870ba;text-decoration:underline">6383306194</a></b>
+      <br><b>GPay Number: <a href="tel:8220169888" style="color:#317050;text-decoration:underline">8220169888</a></b>`;
+    cartFormDiv.appendChild(p);
+  } else {
+    cartFormDiv.innerHTML = "<div style='text-align:center;color:#bb6500;font-size:1em;margin-top:8px;'>Your cart is empty.</div>";
+  }
+}
+
+function refreshCartPanel() {
+  renderCartSide();
+  renderCartActions();
+}
+function openCartPanel() { slideCart.classList.add('show');window.scrollTo(0,0);refreshCartPanel();}
+function closeCartPanel() { slideCart.classList.remove('show');cartSummaryDiv.innerHTML='';}
+function getCustomerDetails() {
+  const name = document.getElementById('custName').value.trim();
+  const addr = document.getElementById('custAddr').value.trim();
+  const pincode = document.getElementById('custPin').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const alt = document.getElementById('custAlt').value.trim();
+  const referred = document.getElementById('custRef').value.trim();
+  const parcel = document.getElementById('custParcel').value.trim();
+  return { name, addr, pincode, phone, alt, referred, parcel };
+}
+function validateCustomerDetails() {
+  const { name, addr, pincode, phone } = getCustomerDetails();
+  if(!name||!addr||!pincode||!phone) return false;
+  return true;
+}
+function generateOrderNumber() {
+  const date = new Date();
+  return 'SRC' +
+         (date.getFullYear()%100).toString() +
+         (date.getMonth()+1).toString().padStart(2,'0') +
+         date.getDate().toString().padStart(2,'0') + '-' +
+         date.getHours().toString().padStart(2,'0') +
+         date.getMinutes().toString().padStart(2,'0') +
+         date.getSeconds().toString().padStart(2,'0') +
+         '-' + Math.floor(Math.random()*90+10);
+}
+function getOrderText(customer, orderNum) {
+  let txt =
+`Order Number: ${orderNum}
+Customer Name: ${customer.name}
+Address: ${customer.addr}
+Pincode: ${customer.pincode}
+Phone: ${customer.phone}
+Alternate: ${customer.alt||'-'}
+Referred By: ${customer.referred||'-'}
+Preferred Parcel Service/Destination: ${customer.parcel||'-'}
+
+Order Details:
+Product,A/U,Qty,MRP,After 70% Discount,Amount`;
+  let total=0, lines=0;
+  crackers.forEach((item, i) => {
+    if (quantities[i] > 0) {
+      const amount = quantities[i] * item.rate;
+      txt += `\n"${item.name.replace(/"/g,'""')}","${item.au}",${quantities[i]},${item.price.toFixed(2)},${item.rate.toFixed(2)},${amount.toFixed(2)}`;
+      total += amount; lines++;
+    }
+  });
+  if(!lines) return '';
+  txt += `\nTotal,,,,,${total.toFixed(2)}`;
+  return txt;
+}
+function placeOrderFromCart(evt){
+  evt && evt.preventDefault();
+  if(!validateCustomerDetails()) { alert('Please fill all required customer details.'); return; }
+  const customer = getCustomerDetails();
+  const orderNum = generateOrderNumber();
+  const msgText = getOrderText(customer, orderNum);
+  if(!msgText) { alert('Shopping cart is empty. Please select some items.'); return; }
+  const phoneNumber = "916383306194";
+  const wamsg = encodeURIComponent(msgText);
+  window.open(`https://wa.me/${phoneNumber}?text=${wamsg}`, '_blank');
+  closeCartPanel();
+}
+
+document.getElementById('gpaynumber').textContent = "8220169888";
+document.getElementById('showOrderSummary').onclick = openCartPanel;
+document.getElementById('openCart').onclick = openCartPanel;
+document.getElementById('closeCart').onclick = closeCartPanel;
+window.onclick = function(e) { if (e.target === slideCart) closeCartPanel(); };
+document.getElementById('clearQty').onclick = function() {
+  if (confirm('Clear all entered quantities?')) {
+    quantities = Array(crackers.length).fill(0);
+    renderTable(document.getElementById('searchInput').value.trim().toLowerCase());
+  }
+};
+document.getElementById('searchInput').addEventListener('input', e => {
+  renderTable(e.target.value.trim().toLowerCase());
+});
+document.getElementById('whatsappOrder').onclick = placeOrderFromCart;
+renderTable();
+</script>
+</body>
+</html>
